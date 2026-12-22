@@ -1,12 +1,12 @@
 {
   "domain": "migraine_diary",
   "name": "Migraine diary",
-  "categories": [
-    "health_wellbeing"
-  ],
   "after_dependencies": [
     "http",
     "lovelace"
+  ],
+  "categories": [
+    "health_wellbeing"
   ],
   "codeowners": [
     "@the-cyberspace"
