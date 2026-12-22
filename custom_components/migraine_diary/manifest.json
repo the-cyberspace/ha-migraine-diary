@@ -1,0 +1,15 @@
+{
+  "domain": "migraine_diary",
+  "name": "Migraine diary",
+  "after_dependencies": ["http", "lovelace"],
+  "codeowners": ["@the-cyberspace"],
+  "config_flow": true,
+  "dependencies": ["websocket_api"],
+  "documentation": "https://github.com/the-cyberspace/ha-migraine-diary",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/the-cyberspace/ha-migraine-diary/issues",
+  "loggers": ["custom_components.migraine_diary"],
+  "requirements": [],
+  "version": "0.1.0"
+}

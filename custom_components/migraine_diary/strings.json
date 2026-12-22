@@ -1,0 +1,336 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a migraine diary",
+        "description": "One diary per person. Everything stays in Home Assistant on this server: the integration sends nothing anywhere.",
+        "data": {
+          "name": "Name of the diary",
+          "medications_10_days": "Acute medication counted from 10 days a month",
+          "medications_15_days": "Simple painkillers, counted from 15 days a month",
+          "triggers": "Possible triggers to choose from"
+        },
+        "data_description": {
+          "name": "For example the name of the person. You can add a diary for every person in the house.",
+          "medications_10_days": "Triptans, ergots, opioids and combination painkillers. The overuse sensor counts days with these against a limit of 10 days in 30 days (ICHD-3).",
+          "medications_15_days": "Paracetamol, aspirin and other simple painkillers (NSAIDs). Limit 15 days in 30 days (ICHD-3).",
+          "triggers": "The card shows these as chips. Keep them short."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Enter a name."
+    },
+    "abort": {
+      "already_configured": "There is already a diary with this name."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Medication and triggers",
+        "data": {
+          "medications_10_days": "Acute medication counted from 10 days a month",
+          "medications_15_days": "Simple painkillers, counted from 15 days a month",
+          "triggers": "Possible triggers to choose from"
+        },
+        "data_description": {
+          "medications_10_days": "Triptans, ergots, opioids and combination painkillers (limit 10 days in 30 days, ICHD-3).",
+          "medications_15_days": "Paracetamol, aspirin and other simple painkillers (limit 15 days in 30 days, ICHD-3).",
+          "triggers": "The card shows these as chips."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "active": {
+        "name": "Episode going on"
+      }
+    },
+    "button": {
+      "start": {
+        "name": "Start episode"
+      },
+      "end": {
+        "name": "End episode"
+      }
+    },
+    "calendar": {
+      "calendar": {
+        "name": "Episodes"
+      }
+    },
+    "sensor": {
+      "headache_days": {
+        "name": "Headache days (30 days)",
+        "state_attributes": {
+          "this_month": {
+            "name": "This month"
+          }
+        }
+      },
+      "migraine_days": {
+        "name": "Migraine days (30 days)",
+        "state_attributes": {
+          "this_month": {
+            "name": "This month"
+          }
+        }
+      },
+      "medication_days": {
+        "name": "Acute medication days (30 days)",
+        "state_attributes": {
+          "limit_10_class": {
+            "name": "Days with medication of the 10-day class"
+          },
+          "limit_15_class": {
+            "name": "Days with simple painkillers"
+          }
+        }
+      },
+      "overuse": {
+        "name": "Medication overuse",
+        "state": {
+          "none": "Below the limits",
+          "watch": "Close to a limit",
+          "at_limit": "At or over a limit"
+        }
+      },
+      "days_since": {
+        "name": "Days since last headache"
+      },
+      "last_episode": {
+        "name": "Last episode"
+      },
+      "average_duration": {
+        "name": "Average duration (30 days)"
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "This diary does not exist."
+    },
+    "entry_not_loaded": {
+      "message": "This diary is not loaded."
+    },
+    "episode_not_found": {
+      "message": "This episode does not exist."
+    },
+    "already_active": {
+      "message": "An episode is already going on. End it first."
+    },
+    "no_active_episode": {
+      "message": "No episode is going on."
+    },
+    "end_before_start": {
+      "message": "The end lies before the start."
+    }
+  },
+  "selector": {
+    "episode_type": {
+      "options": {
+        "migraine": "Migraine",
+        "headache": "Headache"
+      }
+    },
+    "intensity": {
+      "options": {
+        "mild": "Mild",
+        "moderate": "Moderate",
+        "severe": "Severe"
+      }
+    },
+    "relief": {
+      "options": {
+        "none": "No relief",
+        "some": "Some relief",
+        "good": "Good relief",
+        "pain_free": "Pain-free"
+      }
+    }
+  },
+  "services": {
+    "start_episode": {
+      "name": "Start episode",
+      "description": "Starts a headache or migraine episode now or at a given time.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Diary",
+          "description": "The diary to write to."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Start of the episode; now if empty."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Migraine or other headache."
+        },
+        "intensity": {
+          "name": "Intensity",
+          "description": "Mild, moderate or severe."
+        },
+        "aura": {
+          "name": "Aura",
+          "description": "With aura."
+        },
+        "triggers": {
+          "name": "Triggers",
+          "description": "Possible triggers."
+        },
+        "symptoms": {
+          "name": "Symptoms",
+          "description": "For example nausea or sensitivity to light."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Free text; stays in the diary only."
+        }
+      }
+    },
+    "end_episode": {
+      "name": "End episode",
+      "description": "Ends the episode that is going on, or a given one.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Diary",
+          "description": "The diary to write to."
+        },
+        "end": {
+          "name": "End",
+          "description": "End of the episode; now if empty."
+        },
+        "episode_id": {
+          "name": "Episode",
+          "description": "ID of the episode (the start and add actions return it)."
+        }
+      }
+    },
+    "add_episode": {
+      "name": "Add episode",
+      "description": "Adds a past episode with start and end.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Diary",
+          "description": "The diary to write to."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Start of the episode; now if empty."
+        },
+        "end": {
+          "name": "End",
+          "description": "End of the episode; now if empty."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Migraine or other headache."
+        },
+        "intensity": {
+          "name": "Intensity",
+          "description": "Mild, moderate or severe."
+        },
+        "aura": {
+          "name": "Aura",
+          "description": "With aura."
+        },
+        "triggers": {
+          "name": "Triggers",
+          "description": "Possible triggers."
+        },
+        "symptoms": {
+          "name": "Symptoms",
+          "description": "For example nausea or sensitivity to light."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Free text; stays in the diary only."
+        }
+      }
+    },
+    "update_episode": {
+      "name": "Change episode",
+      "description": "Changes the given fields of an episode.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Diary",
+          "description": "The diary to write to."
+        },
+        "episode_id": {
+          "name": "Episode",
+          "description": "ID of the episode (the start and add actions return it)."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Start of the episode; now if empty."
+        },
+        "end": {
+          "name": "End",
+          "description": "End of the episode; now if empty."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Migraine or other headache."
+        },
+        "intensity": {
+          "name": "Intensity",
+          "description": "Mild, moderate or severe."
+        },
+        "aura": {
+          "name": "Aura",
+          "description": "With aura."
+        },
+        "triggers": {
+          "name": "Triggers",
+          "description": "Possible triggers."
+        },
+        "symptoms": {
+          "name": "Symptoms",
+          "description": "For example nausea or sensitivity to light."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Free text; stays in the diary only."
+        }
+      }
+    },
+    "delete_episode": {
+      "name": "Delete episode",
+      "description": "Deletes an episode from the diary.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Diary",
+          "description": "The diary to write to."
+        },
+        "episode_id": {
+          "name": "Episode",
+          "description": "ID of the episode (the start and add actions return it)."
+        }
+      }
+    },
+    "log_medication": {
+      "name": "Log medication",
+      "description": "Logs an intake of acute medication. Medication named in the options counts towards the overuse limits.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Diary",
+          "description": "The diary to write to."
+        },
+        "name": {
+          "name": "Medication",
+          "description": "Name of the medication."
+        },
+        "time": {
+          "name": "Time",
+          "description": "When it was taken; now if empty."
+        },
+        "relief": {
+          "name": "Relief",
+          "description": "How well it helped."
+        }
+      }
+    }
+  }
+}

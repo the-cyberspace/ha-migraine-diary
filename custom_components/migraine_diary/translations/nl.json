@@ -1,0 +1,336 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Migrainedagboek toevoegen",
+        "description": "Eén dagboek per persoon. Alles blijft in Home Assistant op deze server: de integratie stuurt nergens iets heen.",
+        "data": {
+          "name": "Naam van het dagboek",
+          "medications_10_days": "Aanvalsmedicatie die telt vanaf 10 dagen per maand",
+          "medications_15_days": "Eenvoudige pijnstillers, tellen vanaf 15 dagen per maand",
+          "triggers": "Mogelijke triggers om uit te kiezen"
+        },
+        "data_description": {
+          "name": "Bijvoorbeeld de naam van de persoon. Je kunt voor iedereen in huis een dagboek toevoegen.",
+          "medications_10_days": "Triptanen, ergotamine, opioïden en combinatiepijnstillers. De sensor voor overgebruik telt dagen hiermee tegen een grens van 10 dagen in 30 dagen (ICHD-3).",
+          "medications_15_days": "Paracetamol, aspirine en andere eenvoudige pijnstillers (NSAID's). Grens 15 dagen in 30 dagen (ICHD-3).",
+          "triggers": "De kaart toont deze als knopjes. Houd ze kort."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Vul een naam in."
+    },
+    "abort": {
+      "already_configured": "Er is al een dagboek met deze naam."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Medicatie en triggers",
+        "data": {
+          "medications_10_days": "Aanvalsmedicatie die telt vanaf 10 dagen per maand",
+          "medications_15_days": "Eenvoudige pijnstillers, tellen vanaf 15 dagen per maand",
+          "triggers": "Mogelijke triggers om uit te kiezen"
+        },
+        "data_description": {
+          "medications_10_days": "Triptanen, ergotamine, opioïden en combinatiepijnstillers (grens 10 dagen in 30 dagen, ICHD-3).",
+          "medications_15_days": "Paracetamol, aspirine en andere eenvoudige pijnstillers (grens 15 dagen in 30 dagen, ICHD-3).",
+          "triggers": "De kaart toont deze als knopjes."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "active": {
+        "name": "Aanval bezig"
+      }
+    },
+    "button": {
+      "start": {
+        "name": "Aanval starten"
+      },
+      "end": {
+        "name": "Aanval beëindigen"
+      }
+    },
+    "calendar": {
+      "calendar": {
+        "name": "Aanvallen"
+      }
+    },
+    "sensor": {
+      "headache_days": {
+        "name": "Hoofdpijndagen (30 dagen)",
+        "state_attributes": {
+          "this_month": {
+            "name": "Deze maand"
+          }
+        }
+      },
+      "migraine_days": {
+        "name": "Migrainedagen (30 dagen)",
+        "state_attributes": {
+          "this_month": {
+            "name": "Deze maand"
+          }
+        }
+      },
+      "medication_days": {
+        "name": "Dagen met aanvalsmedicatie (30 dagen)",
+        "state_attributes": {
+          "limit_10_class": {
+            "name": "Dagen met medicatie uit de 10-dagengroep"
+          },
+          "limit_15_class": {
+            "name": "Dagen met eenvoudige pijnstillers"
+          }
+        }
+      },
+      "overuse": {
+        "name": "Medicatie-overgebruik",
+        "state": {
+          "none": "Onder de grenzen",
+          "watch": "Dicht bij een grens",
+          "at_limit": "Op of over een grens"
+        }
+      },
+      "days_since": {
+        "name": "Dagen sinds laatste hoofdpijn"
+      },
+      "last_episode": {
+        "name": "Laatste aanval"
+      },
+      "average_duration": {
+        "name": "Gemiddelde duur (30 dagen)"
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "Dit dagboek bestaat niet."
+    },
+    "entry_not_loaded": {
+      "message": "Dit dagboek is niet geladen."
+    },
+    "episode_not_found": {
+      "message": "Deze aanval bestaat niet."
+    },
+    "already_active": {
+      "message": "Er is al een aanval bezig. Beëindig die eerst."
+    },
+    "no_active_episode": {
+      "message": "Er is geen aanval bezig."
+    },
+    "end_before_start": {
+      "message": "Het einde ligt vóór het begin."
+    }
+  },
+  "selector": {
+    "episode_type": {
+      "options": {
+        "migraine": "Migraine",
+        "headache": "Hoofdpijn"
+      }
+    },
+    "intensity": {
+      "options": {
+        "mild": "Licht",
+        "moderate": "Matig",
+        "severe": "Zwaar"
+      }
+    },
+    "relief": {
+      "options": {
+        "none": "Hielp niet",
+        "some": "Hielp wat",
+        "good": "Hielp goed",
+        "pain_free": "Pijnvrij"
+      }
+    }
+  },
+  "services": {
+    "start_episode": {
+      "name": "Aanval starten",
+      "description": "Start een hoofdpijn- of migraineaanval, nu of op een gegeven tijd.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dagboek",
+          "description": "Het dagboek om in te schrijven."
+        },
+        "start": {
+          "name": "Begin",
+          "description": "Begin van de aanval; nu als leeg."
+        },
+        "type": {
+          "name": "Soort",
+          "description": "Migraine of andere hoofdpijn."
+        },
+        "intensity": {
+          "name": "Ernst",
+          "description": "Licht, matig of zwaar."
+        },
+        "aura": {
+          "name": "Aura",
+          "description": "Met aura."
+        },
+        "triggers": {
+          "name": "Triggers",
+          "description": "Mogelijke triggers."
+        },
+        "symptoms": {
+          "name": "Klachten",
+          "description": "Bijvoorbeeld misselijkheid of lichtgevoeligheid."
+        },
+        "note": {
+          "name": "Notitie",
+          "description": "Vrije tekst; blijft alleen in het dagboek."
+        }
+      }
+    },
+    "end_episode": {
+      "name": "Aanval beëindigen",
+      "description": "Beëindigt de lopende aanval, of een gegeven aanval.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dagboek",
+          "description": "Het dagboek om in te schrijven."
+        },
+        "end": {
+          "name": "Einde",
+          "description": "Einde van de aanval; nu als leeg."
+        },
+        "episode_id": {
+          "name": "Aanval",
+          "description": "ID van de aanval (de acties starten en toevoegen geven die terug)."
+        }
+      }
+    },
+    "add_episode": {
+      "name": "Aanval toevoegen",
+      "description": "Voegt een eerdere aanval toe met begin en einde.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dagboek",
+          "description": "Het dagboek om in te schrijven."
+        },
+        "start": {
+          "name": "Begin",
+          "description": "Begin van de aanval; nu als leeg."
+        },
+        "end": {
+          "name": "Einde",
+          "description": "Einde van de aanval; nu als leeg."
+        },
+        "type": {
+          "name": "Soort",
+          "description": "Migraine of andere hoofdpijn."
+        },
+        "intensity": {
+          "name": "Ernst",
+          "description": "Licht, matig of zwaar."
+        },
+        "aura": {
+          "name": "Aura",
+          "description": "Met aura."
+        },
+        "triggers": {
+          "name": "Triggers",
+          "description": "Mogelijke triggers."
+        },
+        "symptoms": {
+          "name": "Klachten",
+          "description": "Bijvoorbeeld misselijkheid of lichtgevoeligheid."
+        },
+        "note": {
+          "name": "Notitie",
+          "description": "Vrije tekst; blijft alleen in het dagboek."
+        }
+      }
+    },
+    "update_episode": {
+      "name": "Aanval wijzigen",
+      "description": "Wijzigt de gegeven velden van een aanval.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dagboek",
+          "description": "Het dagboek om in te schrijven."
+        },
+        "episode_id": {
+          "name": "Aanval",
+          "description": "ID van de aanval (de acties starten en toevoegen geven die terug)."
+        },
+        "start": {
+          "name": "Begin",
+          "description": "Begin van de aanval; nu als leeg."
+        },
+        "end": {
+          "name": "Einde",
+          "description": "Einde van de aanval; nu als leeg."
+        },
+        "type": {
+          "name": "Soort",
+          "description": "Migraine of andere hoofdpijn."
+        },
+        "intensity": {
+          "name": "Ernst",
+          "description": "Licht, matig of zwaar."
+        },
+        "aura": {
+          "name": "Aura",
+          "description": "Met aura."
+        },
+        "triggers": {
+          "name": "Triggers",
+          "description": "Mogelijke triggers."
+        },
+        "symptoms": {
+          "name": "Klachten",
+          "description": "Bijvoorbeeld misselijkheid of lichtgevoeligheid."
+        },
+        "note": {
+          "name": "Notitie",
+          "description": "Vrije tekst; blijft alleen in het dagboek."
+        }
+      }
+    },
+    "delete_episode": {
+      "name": "Aanval verwijderen",
+      "description": "Verwijdert een aanval uit het dagboek.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dagboek",
+          "description": "Het dagboek om in te schrijven."
+        },
+        "episode_id": {
+          "name": "Aanval",
+          "description": "ID van de aanval (de acties starten en toevoegen geven die terug)."
+        }
+      }
+    },
+    "log_medication": {
+      "name": "Medicatie vastleggen",
+      "description": "Legt een inname van aanvalsmedicatie vast. Medicatie uit de opties telt mee voor de grenzen van overgebruik.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dagboek",
+          "description": "Het dagboek om in te schrijven."
+        },
+        "name": {
+          "name": "Medicatie",
+          "description": "Naam van de medicatie."
+        },
+        "time": {
+          "name": "Tijd",
+          "description": "Wanneer ingenomen; nu als leeg."
+        },
+        "relief": {
+          "name": "Effect",
+          "description": "Hoe goed het hielp."
+        }
+      }
+    }
+  }
+}

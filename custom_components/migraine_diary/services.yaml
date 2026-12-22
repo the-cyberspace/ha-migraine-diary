@@ -1,0 +1,98 @@
+start_episode:
+  fields:
+    config_entry_id: &entry
+      required: true
+      selector:
+        config_entry:
+          integration: migraine_diary
+    start: &start
+      selector:
+        datetime:
+    type: &type
+      selector:
+        select:
+          options: [migraine, headache]
+          translation_key: episode_type
+    intensity: &intensity
+      selector:
+        select:
+          options: [mild, moderate, severe]
+          translation_key: intensity
+    aura: &aura
+      selector:
+        boolean:
+    triggers: &triggers
+      selector:
+        text:
+          multiple: true
+    symptoms: &symptoms
+      selector:
+        text:
+          multiple: true
+    note: &note
+      selector:
+        text:
+          multiline: true
+end_episode:
+  fields:
+    config_entry_id: *entry
+    end: &end
+      selector:
+        datetime:
+    episode_id: &episode
+      selector:
+        text:
+add_episode:
+  fields:
+    config_entry_id: *entry
+    start:
+      required: true
+      selector:
+        datetime:
+    end:
+      required: true
+      selector:
+        datetime:
+    type: *type
+    intensity: *intensity
+    aura: *aura
+    triggers: *triggers
+    symptoms: *symptoms
+    note: *note
+update_episode:
+  fields:
+    config_entry_id: *entry
+    episode_id:
+      required: true
+      selector:
+        text:
+    start: *start
+    end: *end
+    type: *type
+    intensity: *intensity
+    aura: *aura
+    triggers: *triggers
+    symptoms: *symptoms
+    note: *note
+delete_episode:
+  fields:
+    config_entry_id: *entry
+    episode_id:
+      required: true
+      selector:
+        text:
+log_medication:
+  fields:
+    config_entry_id: *entry
+    name:
+      required: true
+      selector:
+        text:
+    time:
+      selector:
+        datetime:
+    relief:
+      selector:
+        select:
+          options: [none, some, good, pain_free]
+          translation_key: relief

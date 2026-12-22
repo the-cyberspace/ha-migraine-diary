@@ -1,0 +1,24 @@
+{
+  "entity": {
+    "binary_sensor": { "active": { "default": "mdi:head-alert-outline", "state": { "off": "mdi:head-check-outline" } } },
+    "button": { "start": { "default": "mdi:head-alert" }, "end": { "default": "mdi:head-check" } },
+    "calendar": { "calendar": { "default": "mdi:calendar-heart" } },
+    "sensor": {
+      "headache_days": { "default": "mdi:head-flash-outline" },
+      "migraine_days": { "default": "mdi:head-flash" },
+      "medication_days": { "default": "mdi:pill" },
+      "overuse": { "default": "mdi:pill-multiple", "state": { "none": "mdi:check-circle-outline", "watch": "mdi:alert-outline", "at_limit": "mdi:alert-octagon-outline" } },
+      "days_since": { "default": "mdi:calendar-check" },
+      "last_episode": { "default": "mdi:history" },
+      "average_duration": { "default": "mdi:timer-outline" }
+    }
+  },
+  "services": {
+    "start_episode": { "service": "mdi:head-alert" },
+    "end_episode": { "service": "mdi:head-check" },
+    "add_episode": { "service": "mdi:calendar-plus" },
+    "update_episode": { "service": "mdi:calendar-edit" },
+    "delete_episode": { "service": "mdi:calendar-remove" },
+    "log_medication": { "service": "mdi:pill" }
+  }
+}
