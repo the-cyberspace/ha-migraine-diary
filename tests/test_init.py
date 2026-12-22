@@ -40,11 +40,11 @@ async def test_episode_flow(
     freezer.move_to(NOW)
     entry = await setup_entry(hass)
     assert entry.state is ConfigEntryState.LOADED
-    assert hass.states.get("binary_sensor.demo_episode_going_on").state == "off"
-    assert hass.states.get("sensor.demo_medication_overuse").state == "none"
+    assert hass.states.get("binary_sensor.demo_migraine_episode_active").state == "off"
+    assert hass.states.get("sensor.demo_migraine_medication_overuse").state == "none"
 
     res = await call(hass, "start_episode", type="migraine", intensity="moderate")
-    assert hass.states.get("binary_sensor.demo_episode_going_on").state == "on"
+    assert hass.states.get("binary_sensor.demo_migraine_episode_active").state == "on"
     with pytest.raises(ServiceValidationError):
         await call(hass, "start_episode")
     await call(
@@ -59,12 +59,12 @@ async def test_episode_flow(
     freezer.tick(timedelta(hours=3))
     await call(hass, "end_episode")
     await hass.async_block_till_done()
-    assert hass.states.get("binary_sensor.demo_episode_going_on").state == "off"
-    assert hass.states.get("sensor.demo_headache_days_30_days").state == "1"
-    assert hass.states.get("sensor.demo_migraine_days_30_days").state == "1"
-    med = hass.states.get("sensor.demo_acute_medication_days_30_days")
+    assert hass.states.get("binary_sensor.demo_migraine_episode_active").state == "off"
+    assert hass.states.get("sensor.demo_migraine_headache_days_30d").state == "1"
+    assert hass.states.get("sensor.demo_migraine_days_30d").state == "1"
+    med = hass.states.get("sensor.demo_migraine_medication_days_30d")
     assert med.state == "1" and med.attributes["limit_10_class"] == 1
-    assert hass.states.get("sensor.demo_days_since_last_headache").state == "0"
+    assert hass.states.get("sensor.demo_migraine_days_since_headache").state == "0"
 
     past = dt_util.now() - timedelta(days=3)
     added = await call(
@@ -74,9 +74,9 @@ async def test_episode_flow(
         end=past + timedelta(hours=2),
         type="headache",
     )
-    assert hass.states.get("sensor.demo_headache_days_30_days").state == "2"
+    assert hass.states.get("sensor.demo_migraine_headache_days_30d").state == "2"
     await call(hass, "delete_episode", episode_id=added["episode_id"])
-    assert hass.states.get("sensor.demo_headache_days_30_days").state == "1"
+    assert hass.states.get("sensor.demo_migraine_headache_days_30d").state == "1"
 
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(
@@ -99,35 +99,44 @@ async def test_buttons_calendar_and_auto_close(
     freezer.move_to(NOW)
     await setup_entry(hass)
     await hass.services.async_call(
-        "button", "press", {"entity_id": "button.demo_start_episode"}, blocking=True
+        "button",
+        "press",
+        {"entity_id": "button.demo_migraine_start_episode"},
+        blocking=True,
     )
-    cal = hass.states.get("calendar.demo_episodes")
+    cal = hass.states.get("calendar.demo_migraine_episodes")
     assert cal.state == "on" and cal.attributes["message"] == "Migraine"
     events = await hass.services.async_call(
         "calendar",
         "get_events",
         {
-            "entity_id": "calendar.demo_episodes",
+            "entity_id": "calendar.demo_migraine_episodes",
             "start_date_time": NOW - timedelta(days=1),
             "end_date_time": NOW + timedelta(days=1),
         },
         blocking=True,
         return_response=True,
     )
-    assert len(events["calendar.demo_episodes"]["events"]) == 1
+    assert len(events["calendar.demo_migraine_episodes"]["events"]) == 1
     await hass.services.async_call(
-        "button", "press", {"entity_id": "button.demo_end_episode"}, blocking=True
+        "button",
+        "press",
+        {"entity_id": "button.demo_migraine_end_episode"},
+        blocking=True,
     )
-    assert hass.states.get("calendar.demo_episodes").state == "off"
+    assert hass.states.get("calendar.demo_migraine_episodes").state == "off"
 
     # an episode left open closes after 72 hours
     await hass.services.async_call(
-        "button", "press", {"entity_id": "button.demo_start_episode"}, blocking=True
+        "button",
+        "press",
+        {"entity_id": "button.demo_migraine_start_episode"},
+        blocking=True,
     )
     freezer.tick(timedelta(hours=73))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
-    assert hass.states.get("binary_sensor.demo_episode_going_on").state == "off"
+    assert hass.states.get("binary_sensor.demo_migraine_episode_active").state == "off"
 
 
 async def test_websocket(
@@ -188,3 +197,22 @@ async def test_card_resource(hass: HomeAssistant) -> None:
     assert any(u.startswith("/migraine_diary/migraine-diary-card.js?v=") for u in urls)
     await hass.config_entries.async_unload(entry.entry_id)
     assert not [r for r in resources.async_items() if "migraine_diary" in r["url"]]
+
+
+async def test_entity_ids_english_in_other_language(hass: HomeAssistant) -> None:
+    """Entity IDs stay English when Home Assistant runs in another language."""
+    hass.config.language = "nl"
+    await setup_entry(hass)
+    for entity_id in (
+        "binary_sensor.demo_migraine_episode_active",
+        "button.demo_migraine_start_episode",
+        "button.demo_migraine_end_episode",
+        "calendar.demo_migraine_episodes",
+        "sensor.demo_migraine_headache_days_30d",
+        "sensor.demo_migraine_days_30d",
+        "sensor.demo_migraine_medication_days_30d",
+        "sensor.demo_migraine_medication_overuse",
+        "sensor.demo_migraine_days_since_headache",
+        "sensor.demo_migraine_last_episode",
+    ):
+        assert hass.states.get(entity_id) is not None, entity_id

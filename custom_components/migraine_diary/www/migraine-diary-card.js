@@ -6,7 +6,7 @@
  * MIT licence, https://github.com/the-cyberspace/ha-migraine-diary
  */
 (() => {
-  const MDC_VERSION = "0.1.0";
+  const MDC_VERSION = "0.2.0";
   const DOMAIN = "migraine_diary";
 
   const I18N = {
@@ -99,9 +99,16 @@
     .note { font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); }
     .note:empty { display: none; }
     .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--ha-space-2, 8px); }
-    .tile { display: flex; flex-direction: column; gap: 2px; padding: var(--ha-space-2, 8px) var(--ha-space-3, 12px); border-radius: var(--ha-border-radius-lg, 12px); background: color-mix(in srgb, var(--primary-text-color) 4%, transparent); min-width: 0; }
-    .tile-label { font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); }
-    .tile-value { font-size: var(--ha-font-size-l, 16px); font-weight: var(--ha-font-weight-medium, 500); font-variant-numeric: tabular-nums; color: var(--primary-text-color); }
+    .tile { display: flex; flex-direction: column; gap: 2px; padding: var(--ha-space-2, 8px) var(--ha-space-3, 12px) var(--ha-space-3, 12px); border-radius: var(--ha-border-radius-lg, 12px); background: color-mix(in srgb, var(--primary-text-color) 4%, transparent); min-width: 0; }
+    .tile-top { display: flex; align-items: center; gap: var(--ha-space-2, 8px); min-width: 0; }
+    .tile-icon { flex: none; width: 28px; height: 28px; border-radius: var(--ha-border-radius-pill, 9999px); display: inline-flex; align-items: center; justify-content: center; color: var(--tc-accent); background: color-mix(in srgb, var(--tc-accent) 16%, transparent); --mdc-icon-size: 18px; }
+    .tile-label { font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tile-value { font-size: var(--ha-font-size-2xl, 24px); font-weight: var(--ha-font-weight-medium, 500); line-height: 1.2; margin-top: 4px; font-variant-numeric: tabular-nums; color: var(--primary-text-color); }
+    .tile-unit { font-size: var(--ha-font-size-s, 12px); font-weight: var(--ha-font-weight-normal, 400); color: var(--secondary-text-color); margin-left: 4px; }
+    .active .meta .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--tc-accent); animation: mdc-pulse 2s ease-in-out infinite; vertical-align: middle; }
+    @keyframes mdc-pulse { 50% { opacity: 0.35; } }
+    @media (prefers-reduced-motion: reduce) { .active .meta .dot { animation: none; } }
+    .active { border-left: 4px solid var(--tc-accent); }
     .tile-extra { font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); }
     .bar { position: relative; height: 6px; border-radius: 3px; background: var(--divider-color); overflow: hidden; margin-top: 4px; }
     .bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--tc-accent); }
@@ -135,6 +142,9 @@
   `;
 
   const ICON = "mdi:head-heart-outline";
+  // One count tile: icon, label, big value and optional extra lines.
+  const tile = (icon, label, value, extra) => `<div class="tile"><div class="tile-top"><span class="tile-icon"><ha-icon icon="${icon}"></ha-icon></span><span class="tile-label">${esc(label)}</span></div><span class="tile-value">${esc(value)}</span>${extra || ""}</div>`;
+  const TILE_ICONS = { headache_days: "mdi:head-outline", migraine_days: "mdi:head-flash-outline", medication_days: "mdi:pill" };
 
   class Base extends HTMLElement {
     constructor() { super(); this.attachShadow({ mode: "open" }); this._data = null; this._diary = null; this._err = null; this._busy = false; }
@@ -225,7 +235,7 @@
           const intens = ["mild", "moderate", "severe"].map((k) => `<button class="tc-btn" data-int="${k}" aria-pressed="${a.intensity === k}">${esc(this.t(k))}</button>`).join("");
           const trigs = this._config.show_triggers ? (this._diary.triggers || []).map((k) => `<button class="tc-btn" data-trig="${esc(k)}" aria-pressed="${(a.triggers || []).includes(k)}">${esc(trig(lang, k))}</button>`).join("") : "";
           const meds = this._config.show_medication ? (this._diary.medications || []).map((m) => `<button class="tc-btn" data-med="${esc(m)}"><ha-icon icon="mdi:pill"></ha-icon>${esc(m)}</button>`).join("") : "";
-          body += `<div class="active"><div class="meta">${esc(this.t(a.type))} · ${esc(this.t("started", { t: fmtTime(a.start, lang) }))}</div><div class="timer">${esc(duration(ms, lang))}</div></div>
+          body += `<div class="active"><div class="meta"><span class="dot" aria-hidden="true"></span>${esc(this.t(a.type))} · ${esc(this.t("started", { t: fmtTime(a.start, lang) }))}</div><div class="timer">${esc(duration(ms, lang))}</div></div>
             <div class="group"><div class="group-label">${esc(this.t("intensity"))}</div><div class="tc-btns">${intens}<button class="tc-btn" data-aura aria-pressed="${!!a.aura}">${esc(this.t("aura"))}</button></div></div>
             ${trigs ? `<div class="group"><div class="group-label">${esc(this.t("triggers"))}</div><div class="tc-btns">${trigs}</div></div>` : ""}
             ${meds ? `<div class="group"><div class="group-label">${esc(this.t("medication"))}</div><div class="tc-btns">${meds}</div></div>` : ""}
@@ -240,13 +250,13 @@
         }
         const lvl = s.overuse;
         const lim = s.medication_days_10 ? 10 : (s.medication_days_15 ? 15 : 10);
+        const in30 = `<span class="tile-extra">${esc(this.t("in30"))}</span>`;
         body += `<div class="tiles">
-            <div class="tile"><span class="tile-label">${esc(this.t("headache_days"))}</span><span class="tile-value">${s.headache_days}</span><span class="tile-extra">${esc(this.t("in30"))}</span></div>
-            <div class="tile"><span class="tile-label">${esc(this.t("migraine_days"))}</span><span class="tile-value">${s.migraine_days}</span><span class="tile-extra">${esc(this.t("in30"))}</span></div>
-            <div class="tile"><span class="tile-label">${esc(this.t("medication_days"))}</span><span class="tile-value">${s.medication_days}</span>
-              <span class="st ${lvl}"><i></i>${esc(this.t("overuse_" + lvl))}</span>
+            ${tile(TILE_ICONS.headache_days, this.t("headache_days"), s.headache_days, in30)}
+            ${tile(TILE_ICONS.migraine_days, this.t("migraine_days"), s.migraine_days, in30)}
+            ${tile(TILE_ICONS.medication_days, this.t("medication_days"), s.medication_days, `<span class="st ${lvl}"><i></i>${esc(this.t("overuse_" + lvl))}</span>
               <div class="bar ${lvl}" role="progressbar" aria-label="${esc(this.t("medication_days"))}" aria-valuemin="0" aria-valuemax="${lim}" aria-valuenow="${s.medication_days}"><i style="width:${Math.min(100, (s.medication_days / lim) * 100)}%"></i></div>
-              <span class="tile-extra">${esc(this.t("limit", { n: lim }))}</span></div></div>`;
+              <span class="tile-extra">${esc(this.t("limit", { n: lim }))}</span>`)}</div>`;
       }
       this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card>
         <div class="tc-head"><span class="tc-icon"><ha-icon icon="${ICON}"></ha-icon></span><div class="tc-titles"><span class="tc-title">${esc(title)}</span>${sub ? `<span class="tc-sub">${esc(sub)}</span>` : ""}</div></div>
@@ -313,9 +323,9 @@
         const trigs = Object.entries(d.triggers || {}).slice(0, 5);
         const maxT = trigs.length ? trigs[0][1] : 1;
         body += `<div class="tiles">
-            <div class="tile"><span class="tile-label">${esc(this.t("headache_days"))}</span><span class="tile-value">${hd}</span></div>
-            <div class="tile"><span class="tile-label">${esc(this.t("migraine_days"))}</span><span class="tile-value">${md}</span></div>
-            <div class="tile"><span class="tile-label">${esc(this.t("medication_days"))}</span><span class="tile-value">${medd}</span></div></div>
+            ${tile(TILE_ICONS.headache_days, this.t("headache_days"), hd)}
+            ${tile(TILE_ICONS.migraine_days, this.t("migraine_days"), md)}
+            ${tile(TILE_ICONS.medication_days, this.t("medication_days"), medd)}</div>
           <div class="month" role="grid">${cells}</div>
           <div class="tc-legend"><span><span class="legend-sw" style="background:color-mix(in srgb, var(--tc-accent) 25%, transparent)"></span>${esc(this.t("mild"))}</span>
             <span><span class="legend-sw" style="background:color-mix(in srgb, var(--tc-accent) 50%, transparent)"></span>${esc(this.t("moderate"))}</span>

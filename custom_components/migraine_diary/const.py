@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "migraine_diary"
-VERSION: Final = "0.1.0"
+VERSION: Final = "0.2.0"
 
 CONF_NAME: Final = "name"
 # Acute medication, split by the ICHD-3 counting rule for medication overuse:
@@ -51,6 +51,23 @@ AUTO_CLOSE_HOURS: Final = 72
 
 STORAGE_VERSION: Final = 1
 MAX_EPISODES: Final = 5000
+
+# English entity IDs whatever the language of the installation:
+# <diary name>_migraine_<suffix>. The names shown in the UI still come from
+# the translations. Key -> (platform, object ID suffix).
+ENTITY_IDS: Final = {
+    "active": ("binary_sensor", "episode_active"),
+    "start": ("button", "start_episode"),
+    "end": ("button", "end_episode"),
+    "calendar": ("calendar", "episodes"),
+    "headache_days": ("sensor", "headache_days_30d"),
+    "migraine_days": ("sensor", "days_30d"),
+    "medication_days": ("sensor", "medication_days_30d"),
+    "overuse": ("sensor", "medication_overuse"),
+    "days_since": ("sensor", "days_since_headache"),
+    "last_episode": ("sensor", "last_episode"),
+    "average_duration": ("sensor", "average_duration_30d"),
+}
 
 SIGNAL_UPDATED: Final = f"{DOMAIN}_updated_{{}}"
 EVENT_LOGGED: Final = f"{DOMAIN}_logged"

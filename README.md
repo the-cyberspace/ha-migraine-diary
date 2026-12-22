@@ -22,7 +22,7 @@ glance. Two dashboard cards come with it. Everything stays on your own Home Assi
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
-  <img alt="Two cards with made-up demo data. Left: the diary card for 'Alex' with buttons to start a migraine or a headache episode and the counts of the last 30 days: 15 headache days, 9 migraine days and 9 medication days, close to the limit of 10. Right: the calendar card for December with headache days shaded by intensity, dots for migraine days, pill icons for medication days, and the most noted triggers of the last 90 days." src="docs/images/overview-light.png">
+  <img alt="Two cards with made-up demo data. Left: the diary card for 'Alex' with buttons to start a migraine or a headache episode and the counts of the last 30 days: 15 headache days, 8 migraine days and 8 medication days, close to the limit of 10. Right: the calendar card for December with headache days shaded by intensity, dots for migraine days, pill icons for medication days, and the most noted triggers of the last 90 days." src="docs/images/overview-light.png">
 </picture>
 
 *Made-up demo data in a clean Home Assistant test instance. Not a real person.*
@@ -30,6 +30,11 @@ glance. Two dashboard cards come with it. Everything stays on your own Home Assi
 **See it in action.** Tap **Migraine** or **Headache** when an episode starts. While it goes on, the diary card shows
 a timer and chips for the intensity, aura, possible triggers and your medication. Tap **End episode** when it is over.
 The calendar card shows the month at a glance; tap a day to see what happened.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logging-dark.png">
+  <img alt="The diary card during a made-up migraine episode: a timer of 1 hour 25 minutes, chips for intensity (moderate selected), possible triggers (sleep and screen time selected) and medication, an End episode button and the counts of the last 30 days" src="docs/images/logging-light.png" width="460">
+</picture>
 
 > **Not medical advice.** The diary helps you keep track and prepare for a visit to your doctor. It does not diagnose
 > anything. The medication limits follow the counting rules of the International Classification of Headache
@@ -68,19 +73,21 @@ The cards come with the integration: it serves them and adds the dashboard resou
 
 ## What you get
 
-One device per diary with these entities (names follow the Home Assistant language):
+One device per diary with these entities. The names follow the Home Assistant language; the entity IDs are always
+English, built from the name of the diary (here **Alex**):
 
-| Entity | What it shows |
-|---|---|
-| Binary sensor **Episode going on** | On while an episode is open. |
-| Buttons **Start episode** and **End episode** | One-tap logging. |
-| Calendar **Episodes** | Every episode, with a neutral title only. |
-| Sensor **Headache days (30 days)** | Days with any headache in the last 30 days; attribute for this month. |
-| Sensor **Migraine days (30 days)** | Days with a migraine episode in the last 30 days. |
-| Sensor **Acute medication days (30 days)** | Days with counted acute medication, per class in the attributes. |
-| Sensor **Medication overuse** | Below the limits, close to a limit, or at or over a limit. |
-| Sensor **Days since last headache** and **Last episode** | When it last happened. |
-| Sensor **Average duration (30 days)** | Disabled by default. |
+| Entity | Entity ID | What it shows |
+|---|---|---|
+| Binary sensor **Episode going on** | `binary_sensor.alex_migraine_episode_active` | On while an episode is open. |
+| Buttons **Start episode** and **End episode** | `button.alex_migraine_start_episode`, `button.alex_migraine_end_episode` | One-tap logging. |
+| Calendar **Episodes** | `calendar.alex_migraine_episodes` | Every episode, with a neutral title only. |
+| Sensor **Headache days (30 days)** | `sensor.alex_migraine_headache_days_30d` | Days with any headache in the last 30 days; attribute for this month. |
+| Sensor **Migraine days (30 days)** | `sensor.alex_migraine_days_30d` | Days with a migraine episode in the last 30 days. |
+| Sensor **Acute medication days (30 days)** | `sensor.alex_migraine_medication_days_30d` | Days with counted acute medication, per class in the attributes. |
+| Sensor **Medication overuse** | `sensor.alex_migraine_medication_overuse` | Below the limits, close to a limit, or at or over a limit. |
+| Sensor **Days since last headache** | `sensor.alex_migraine_days_since_headache` | Whole days since the last headache. |
+| Sensor **Last episode** | `sensor.alex_migraine_last_episode` | When the last episode started. |
+| Sensor **Average duration (30 days)** | `sensor.alex_migraine_average_duration_30d` | Disabled by default. |
 
 Actions: `migraine_diary.start_episode`, `end_episode`, `add_episode`, `update_episode`, `delete_episode` and
 `log_medication`.

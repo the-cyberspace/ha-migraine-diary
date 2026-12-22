@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## Unreleased
 
+## 0.2.0 (2026-12-22)
+
+### Changed
+
+- Entity IDs are English whatever the language of Home Assistant: `<diary name>_migraine_<what>`, for example
+  `sensor.alex_migraine_days_30d` and `binary_sensor.alex_migraine_episode_active`. The names shown in the UI still
+  follow the language. Existing entities keep their ID.
+- Cards: count tiles with an icon and a bigger number, and a calm pulsing dot while an episode goes on.
+
 ## 0.1.0 (2026-12-22)
 
 ### Added

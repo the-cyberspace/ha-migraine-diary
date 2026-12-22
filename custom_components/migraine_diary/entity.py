@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity import Entity
+from homeassistant.util import slugify
 
-from .const import DOMAIN, VERSION
+from .const import DOMAIN, ENTITY_IDS, VERSION
 from .manager import DiaryManager
 
 
@@ -19,6 +20,11 @@ class DiaryEntity(Entity):
         self.manager = manager
         self._attr_translation_key = key
         self._attr_unique_id = f"{manager.entry.entry_id}_{key}"
+        # English entity ID, also in a Home Assistant set to another language;
+        # Home Assistant adds _2 and so on if the ID is taken already.
+        platform, suffix = ENTITY_IDS[key]
+        prefix = slugify(manager.entry.title) or DOMAIN
+        self.entity_id = f"{platform}.{prefix}_migraine_{suffix}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, manager.entry.entry_id)},
             name=manager.entry.title,
