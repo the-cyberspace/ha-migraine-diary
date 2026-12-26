@@ -6,14 +6,14 @@
  * MIT licence, https://github.com/the-cyberspace/ha-migraine-diary
  */
 (() => {
-  const MDC_VERSION = "0.2.0";
+  const MDC_VERSION = "0.3.0";
   const DOMAIN = "migraine_diary";
 
   const I18N = {
     en: {
       diary_name: "Migraine diary", diary_desc: "Start and end an episode, log intensity, triggers and medication with one tap.",
       cal_name: "Migraine calendar", cal_desc: "Month overview of headache days, migraine days and medication days.",
-      no_episode: "No episode", since: "since {t}", days_free: "{n} days without headache", day_free: "1 day without headache", today_headache: "Headache today",
+      no_episode: "No episode", since: "since {t}", days_free: "{n} days without headache", day_free: "1 day without headache", today_headache: "Headache today", streak_longest: "Longest stretch without headache: {n} days", streak_record: "New record: {n} days without headache", streak_milestone: "{n} days without headache: a milestone", streak_was: "previous record {n} days",
       going_on: "Episode going on", started: "Started {t}", start_migraine: "Migraine", start_headache: "Headache", end: "End episode",
       intensity: "Intensity", mild: "Mild", moderate: "Moderate", severe: "Severe", aura: "Aura", triggers: "Possible triggers", medication: "Medication taken",
       taken: "{m} logged at {t}", headache_days: "Headache days", migraine_days: "Migraine days", medication_days: "Medication days", in30: "last 30 days",
@@ -29,7 +29,7 @@
     nl: {
       diary_name: "Migrainedagboek", diary_desc: "Start en beëindig een aanval, leg ernst, triggers en medicatie vast met één tik.",
       cal_name: "Migrainekalender", cal_desc: "Maandoverzicht van hoofdpijndagen, migrainedagen en medicatiedagen.",
-      no_episode: "Geen aanval", since: "sinds {t}", days_free: "{n} dagen zonder hoofdpijn", day_free: "1 dag zonder hoofdpijn", today_headache: "Vandaag hoofdpijn",
+      no_episode: "Geen aanval", since: "sinds {t}", days_free: "{n} dagen zonder hoofdpijn", day_free: "1 dag zonder hoofdpijn", today_headache: "Vandaag hoofdpijn", streak_longest: "Langste periode zonder hoofdpijn: {n} dagen", streak_record: "Nieuw record: {n} dagen zonder hoofdpijn", streak_milestone: "{n} dagen zonder hoofdpijn: een mijlpaal", streak_was: "vorig record {n} dagen",
       going_on: "Aanval bezig", started: "Begonnen {t}", start_migraine: "Migraine", start_headache: "Hoofdpijn", end: "Aanval voorbij",
       intensity: "Ernst", mild: "Licht", moderate: "Matig", severe: "Zwaar", aura: "Aura", triggers: "Mogelijke triggers", medication: "Medicatie genomen",
       taken: "{m} vastgelegd om {t}", headache_days: "Hoofdpijndagen", migraine_days: "Migrainedagen", medication_days: "Medicatiedagen", in30: "laatste 30 dagen",
@@ -62,6 +62,19 @@
   };
   const trig = (lang, t) => (I18N[lang] && I18N[lang][t]) || (I18N.en[t]) || t;
   const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+  // A quiet celebration of headache-free stretches: a new record, a milestone, or the longest stretch so far.
+  const MILESTONES = [7, 14, 30, 60, 100, 200, 365];
+  const streakLine = (s, t) => {
+    const cur = s && s.days_since, prev = s && s.previous_longest_free, longest = s && s.longest_free;
+    if (!(cur > 0)) return "";
+    let icon = "", text = "", extra = "", cls = "";
+    if (prev != null && prev >= 2 && cur > prev) { icon = "mdi:trophy-outline"; text = t("streak_record", { n: cur }); extra = t("streak_was", { n: prev }); cls = " record"; }
+    else if (MILESTONES.includes(cur)) { icon = "mdi:flag-checkered"; text = t("streak_milestone", { n: cur }); cls = " record"; }
+    else if (longest > cur) { icon = "mdi:calendar-star"; text = t("streak_longest", { n: longest }); }
+    else return "";
+    return `<div class="streak${cls}" role="status"><ha-icon icon="${icon}"></ha-icon><span>${esc(text)}${extra ? ` <span class="streak-was">(${esc(extra)})</span>` : ""}</span></div>`;
+  };
 
   const STYLE = `
     :host { --tc-accent: var(--migraine-diary-accent-color, light-dark(#6B4E7A, #C3A6D2)); display: block; }
@@ -98,6 +111,13 @@
     .group-label { font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); }
     .note { font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); }
     .note:empty { display: none; }
+    .streak { display: flex; align-items: center; gap: var(--ha-space-2, 8px); font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); }
+    .streak ha-icon { flex: none; --mdc-icon-size: 18px; color: var(--tc-accent); }
+    .streak.record { padding: var(--ha-space-2, 8px) var(--ha-space-3, 12px); border-radius: var(--ha-border-radius-lg, 12px); background: color-mix(in srgb, var(--tc-accent) 12%, transparent); color: var(--primary-text-color); font-size: var(--ha-font-size-m, 14px); }
+    .streak.record ha-icon { --mdc-icon-size: 22px; animation: streak-glow 2.4s ease-in-out 3; }
+    .streak-was { color: var(--secondary-text-color); font-size: var(--ha-font-size-s, 12px); }
+    @keyframes streak-glow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15) rotate(-8deg); } }
+    @media (prefers-reduced-motion: reduce) { .streak.record ha-icon { animation: none; } }
     .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--ha-space-2, 8px); }
     .tile { display: flex; flex-direction: column; gap: 2px; padding: var(--ha-space-2, 8px) var(--ha-space-3, 12px) var(--ha-space-3, 12px); border-radius: var(--ha-border-radius-lg, 12px); background: color-mix(in srgb, var(--primary-text-color) 4%, transparent); min-width: 0; }
     .tile-top { display: flex; align-items: center; gap: var(--ha-space-2, 8px); min-width: 0; }
@@ -243,6 +263,7 @@
             <div class="big-btns"><button class="big-btn end" data-end><ha-icon icon="mdi:head-check-outline"></ha-icon>${esc(this.t("end"))}</button></div>`;
         } else {
           sub = s.days_since === 0 ? this.t("today_headache") : s.days_since == null ? this.t("no_episode") : s.days_since === 1 ? this.t("day_free") : this.t("days_free", { n: s.days_since });
+          body += streakLine(s, (k, v) => this.t(k, v));
           body += `<div class="big-btns">
               <button class="big-btn" data-start="migraine"><ha-icon icon="mdi:head-flash-outline"></ha-icon>${esc(this.t("start_migraine"))}</button>
               <button class="big-btn" data-start="headache"><ha-icon icon="mdi:head-alert-outline"></ha-icon>${esc(this.t("start_headache"))}</button></div>

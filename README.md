@@ -85,7 +85,7 @@ English, built from the name of the diary (here **Alex**):
 | Sensor **Migraine days (30 days)** | `sensor.alex_migraine_days_30d` | Days with a migraine episode in the last 30 days. |
 | Sensor **Acute medication days (30 days)** | `sensor.alex_migraine_medication_days_30d` | Days with counted acute medication, per class in the attributes. |
 | Sensor **Medication overuse** | `sensor.alex_migraine_medication_overuse` | Below the limits, close to a limit, or at or over a limit. |
-| Sensor **Days since last headache** | `sensor.alex_migraine_days_since_headache` | Whole days since the last headache. |
+| Sensor **Days since last headache** | `sensor.alex_migraine_days_since_headache` | Whole days since the last headache; attributes `longest_free_days` (the longest stretch without headache so far) and `new_record`. |
 | Sensor **Last episode** | `sensor.alex_migraine_last_episode` | When the last episode started. |
 | Sensor **Average duration (30 days)** | `sensor.alex_migraine_average_duration_30d` | Disabled by default. |
 
@@ -93,6 +93,10 @@ Actions: `migraine_diary.start_episode`, `end_episode`, `add_episode`, `update_e
 `log_medication`.
 
 Cards: `custom:migraine-diary-card` and `custom:migraine-calendar-card`, both with a visual editor.
+
+The diary card also keeps an eye on the good days: it shows your longest stretch without headache, marks a milestone
+at 7, 14, 30, 60, 100, 200 and 365 days, and says **New record** when the current stretch beats the previous one. It
+only shows this in the card and never sends a notification.
 
 ## Configuration
 

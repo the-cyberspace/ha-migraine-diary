@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "migraine_diary"
-VERSION: Final = "0.2.0"
+VERSION: Final = "0.3.0"
 
 CONF_NAME: Final = "name"
 # Acute medication, split by the ICHD-3 counting rule for medication overuse:

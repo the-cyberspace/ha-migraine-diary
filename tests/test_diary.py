@@ -101,3 +101,30 @@ def test_auto_close_and_triggers() -> None:
     assert diary.close_stale(NOW) is None
     diary.add(Episode(start=at(14), end=at(14, 12), triggers=["sleep"]))
     assert diary.trigger_counts(NOW - timedelta(days=90)) == {"sleep": 2, "stress": 1}
+
+
+def test_headache_free_stretches_and_record() -> None:
+    diary = Diary()
+    assert diary.stats(TZ, NOW)["longest_free"] is None
+    # headache on 1, 4 and 12 December: free stretches of 2 and 7 days; now (15th) 3 days
+    for day in (1, 4, 12):
+        diary.add(
+            Episode(start=at(day), end=at(day, 12), type="headache", intensity="mild")
+        )
+    stats = diary.stats(TZ, NOW)
+    assert stats["previous_longest_free"] == 7
+    assert stats["longest_free"] == 7
+    assert stats["days_since"] == 3
+    # a week later without headache: the current stretch (10 days) is the record
+    later = datetime(2026, 12, 22, 11, 0, tzinfo=TZ)
+    stats = diary.stats(TZ, later)
+    assert stats["days_since"] == 10
+    assert stats["longest_free"] == 10
+    assert stats["previous_longest_free"] == 7
+    # an episode over midnight counts both days, so it does not create a free stretch
+    diary.add(
+        Episode(start=at(13, 22), end=at(14, 2), type="headache", intensity="mild")
+    )
+    stats = diary.stats(TZ, NOW)
+    assert stats["days_since"] == 1
+    assert stats["previous_longest_free"] == 7

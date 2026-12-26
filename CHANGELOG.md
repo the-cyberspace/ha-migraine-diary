@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## Unreleased
 
+## 0.3.0 (2026-12-27)
+
+### Added
+
+- Headache-free stretches: the sensor **Days since last headache** has the attributes `longest_free_days` (the longest
+  stretch without headache in the diary, the current one included) and `new_record`.
+- The diary card shows the longest stretch so far, a milestone at 7, 14, 30, 60, 100, 200 and 365 days, and
+  "New record" when the current stretch beats the previous record. Quietly, in the card only; it never notifies.
+
 ## 0.2.0 (2026-12-22)
 
 ### Changed

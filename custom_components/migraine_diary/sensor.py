@@ -66,6 +66,14 @@ SENSORS: tuple[DiarySensorDescription, ...] = (
         key="days_since",
         native_unit_of_measurement=UnitOfTime.DAYS,
         value=lambda s: s["days_since"],
+        attrs=lambda s: {
+            "longest_free_days": s["longest_free"],
+            "new_record": bool(
+                s["days_since"]
+                and s["previous_longest_free"] is not None
+                and s["days_since"] > s["previous_longest_free"] >= 2
+            ),
+        },
     ),
     DiarySensorDescription(
         key="last_episode",

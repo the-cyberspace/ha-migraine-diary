@@ -64,7 +64,10 @@ async def test_episode_flow(
     assert hass.states.get("sensor.demo_migraine_days_30d").state == "1"
     med = hass.states.get("sensor.demo_migraine_medication_days_30d")
     assert med.state == "1" and med.attributes["limit_10_class"] == 1
-    assert hass.states.get("sensor.demo_migraine_days_since_headache").state == "0"
+    since = hass.states.get("sensor.demo_migraine_days_since_headache")
+    assert since.state == "0"
+    assert since.attributes["longest_free_days"] == 0
+    assert since.attributes["new_record"] is False
 
     past = dt_util.now() - timedelta(days=3)
     added = await call(

@@ -7,6 +7,7 @@ the time zone that the caller passes.
 
 from __future__ import annotations
 
+import itertools
 import uuid
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, timedelta, tzinfo
@@ -256,6 +257,13 @@ class Diary:
         last_day = max(
             (d for d, v in days.items() if headache(v) and d <= today), default=None
         )
+        # Headache-free stretches: the free days between two headache days, and the
+        # current stretch since the last one. The record never counts the days before
+        # the first entry in the diary.
+        hdays = sorted(d for d, v in days.items() if headache(v) and d <= today)
+        gaps = [(b - a).days - 1 for a, b in itertools.pairwise(hdays)]
+        previous_longest = max(gaps, default=0)
+        current_free = (today - last_day).days if last_day else None
         done = [e for e in self.episodes if e.end is not None]
         durations = [(e.end - e.start).total_seconds() / 3600 for e in done if e.end]
         recent = [
@@ -273,7 +281,11 @@ class Diary:
             "medication_days_15": simple,
             "overuse": level,
             "last_start": last.start if last else None,
-            "days_since": (today - last_day).days if last_day else None,
+            "days_since": current_free,
+            "longest_free": max(previous_longest, current_free or 0)
+            if last_day
+            else None,
+            "previous_longest_free": previous_longest if last_day else None,
             "episodes_30d": sum(
                 1
                 for e in self.episodes
